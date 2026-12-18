@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CD ladder calculator | Future Edge Group</title>
+<style>
+body{background:#f4f6f8;color:#113d42;font:16px/1.6 system-ui,sans-serif;margin:0}main{max-width:1100px;margin:auto;padding:4vw} h1{font:600 clamp(35px,5vw,58px)/1.15 Georgia,serif;letter-spacing:-.04em;margin:14px 0} main>p,footer{max-width:780px;margin:18px 0 30px}a{color:#006955} small{font-weight:650;text-transform:uppercase;letter-spacing:.1em}footer{margin-top:36px}
+/*STYLES*/
+</style>
+</head>
+<body>
+<main>
+<small>Future Edge Group · Savings planner</small>
+<h1>CD ladder calculator</h1>
+<p>Split your savings across certificates of deposit. See when cash becomes available and how much interest each CD could earn.</p>
+<noscript>Enable JavaScript to change inputs and save your results.</noscript>
+<div id="app"><!--APP--></div>
+<footer>
+<h2>How the schedule works</h2>
+<p>Each CD starts on the same date. The deposit is split equally to the cent. The shortest terms get any spare cents. Each term earns its own annual percentage yield (APY) until maturity. We estimate growth as principal times (1 + APY / 100) raised to actual days divided by 365. Interest stays in the CD until maturity.</p>
+<p>The renewal example rolls each maturity payment into one more CD with the longest term at a hypothetical new APY. Cash earns nothing after payout. Check renewal instructions, grace periods, early withdrawal penalties, minimum deposits and day-count rules with your provider. Dates ignore holidays and weekends. Taxes and fees are excluded.</p>
+<p>Illustrative rates only. Calculations stay on your device. Keep downloads private.</p>
+<a href="https://github.com/TheFutureEdge/cd-ladder-calculator">Source code</a> · <a href="https://ipulseai.com/tools/cd-ladder-calculator">Open on iPulse AI</a> · <a href="https://www.consumerfinance.gov/rules-policy/regulations/1030/a/">CFPB APY formula</a></footer>
+</main>
+<script type="module">
+/*LOGIC*/
+mountCalculator(document.getElementById('app'))
+</script>
+</body>
+</html>

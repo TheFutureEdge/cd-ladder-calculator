@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CD ladder calculator | Future Edge Group</title>
+<style>
+body{background:#f4f6f8;color:#113d42;font:16px/1.6 system-ui,sans-serif;margin:0}main{max-width:1100px;margin:auto;padding:4vw} h1{font:600 clamp(35px,5vw,58px)/1.15 Georgia,serif;letter-spacing:-.04em;margin:14px 0} main>p,footer{max-width:780px;margin:18px 0 30px}a{color:#006955} small{font-weight:650;text-transform:uppercase;letter-spacing:.1em}footer{margin-top:36px}
+.cd-tool{--accent:#00695c;--ink:#103940;--mint:#a3efcf;display:grid;grid-template-columns:minmax(320px,0.82fr) minmax(0,1.45fr);gap:20px;color:#1a3141;color-scheme:light;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:0}
+.cd-tool *{box-sizing:border-box}
+.cd-tool :is(p,h2,h3,dl,dd){margin:0;line-height:1.45}
+.cd-tool :is(h2,h3,caption){font:680 18px/1.35 system-ui,sans-serif;letter-spacing:-.015em}
+.cd-tool .wealth-controls,.cd-tool .wealth-chart,.cd-tool .wealth-scroll{border:1px solid #d8e2e7;border-radius:18px;background:white;min-width:0;box-shadow:0 5px 24px #172e4010}
+.cd-tool .wealth-controls{align-self:start;padding:clamp(15px,2vw,24px);display:grid;gap:18px}
+.cd-tool p,.cd-tool .wealth-axis{color:#506472;font-size:13px}
+.cd-tool :is(.wealth-scenarios,.wealth-actions,.wealth-legend){display:flex;flex-wrap:wrap;gap:8px}
+.cd-tool button{cursor:pointer;background:#fff;border:1px solid #9db2bd;border-radius:10px;color:var(--accent);padding:8px 11px;min-height:42px;font:650 13px/1.3 system-ui}
+.cd-tool button:hover{background:#eef4f6}
+.cd-tool button[data-export]{background:var(--accent);color:white;border-color:var(--accent);flex:1}
+.cd-tool button:disabled{opacity:.55;cursor:not-allowed}
+.cd-tool .wealth-fields{display:grid;gap:13px}
+.cd-tool label,.cd-tool .wealth-grid{font-size:14px;font-weight:630;display:grid;gap:6px;min-width:0}
+.cd-tool :is(input,textarea){min-width:0;width:100%;max-width:100%;font:500 16px/1.45 system-ui;padding:10px;border:1px solid #9db2bd;border-radius:9px;background:#f9fbfc;color:#152e40;resize:vertical;appearance:textfield}
+.cd-tool input::-webkit-inner-spin-button{appearance:none}
+.cd-tool :focus-visible{outline:3px solid #1175b0;outline-offset:2px}
+.cd-tool .wealth-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cd-tool .wealth-output,.cd-tool [data-results]{min-width:0}
+.cd-tool [data-results]{display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+.cd-tool .wealth-lead{background:var(--ink);color:white;padding:clamp(18px,3vw,30px);border-radius:18px;overflow-wrap:anywhere}
+.cd-tool .wealth-lead h3,.cd-tool dt{font:520 14px/1.4 system-ui;color:#e5eff7}
+.cd-tool .wealth-lead>strong{display:block;font:630 clamp(28px,4.4vw,49px)/1.18 system-ui;letter-spacing:-.045em;color:var(--mint);margin:6px 0}
+.cd-tool .wealth-lead p{color:white;font-size:15px}
+.cd-tool dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px;border-top:1px solid #ffffff42;padding-top:16px}
+.cd-tool dd{font-size:17px;font-weight:620}
+.cd-tool .wealth-chart{padding:18px}
+.cd-tool .wealth-scroll{overflow:auto;max-height:365px}
+.cd-tool table{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%;white-space:nowrap;text-align:right;color:#213949}
+.cd-tool caption{text-align:left;padding:16px;position:sticky;left:0;width:max-content}
+.cd-tool :is(th,td){padding:11px 13px;border-top:1px solid #e3e9ec;text-align:right}
+.cd-tool th:first-child{text-align:left;position:sticky;left:0;background:white}
+.cd-tool thead th,.cd-tool thead th:first-child{position:sticky;top:0;background:#eaf0f4;z-index:1}
+.cd-tool thead th:first-child{z-index:2}
+.cd-tool .wealth-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.cd-tool .wealth-error{border-left:4px solid #b5471b;background:#fff3e8;color:#7c2e10;padding:18px}
+@media(max-width:800px){.cd-tool{grid-template-columns:minmax(0,1fr);gap:14px}.cd-tool .wealth-controls{gap:14px}.cd-tool .wealth-lead dl{grid-template-columns:1fr 1fr}}
+.cd-tool .cd-terms,.cd-tool ol,.cd-tool li{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.cd-tool .cd-row{display:grid;align-items:center;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cd-tool .cd-row>span{width:22px;text-align:center;font-size:12px;background:#daefe9;border-radius:50%;color:#145e50;margin-top:24px;line-height:22px}
+.cd-tool .wealth-actions>button{flex:1 1 auto}
+.cd-tool input[type=date]{display:block;height:46px;appearance:none}
+.cd-tool ol{gap:16px;margin-top:18px}
+.cd-tool li{gap:5px}
+.cd-tool li>div:first-child{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;font-size:14px;font-weight:580}
+.cd-tool li small{color:#465c63;letter-spacing:0;text-transform:none;font-size:13px;font-weight:450}
+.cd-tool .cd-track{height:9px;background:#edf2f3;border-radius:10px}
+.cd-tool .cd-track i{display:block;height:100%;border-radius:10px;min-width:3px;background:#8798aa}
+.cd-tool .cd-track .cd-available{background:#008371}
+.cd-tool .cd-renew{background:#e3f4ee;color:#123e36;border-radius:18px;padding:18px}
+.cd-tool .cd-renew p,.cd-tool .wealth-chart p{margin-top:6px;font-size:14px}
+.cd-tool .cd-renew p{color:#1a4941}
+.cd-tool .wealth-lead h3,.cd-tool .cd-renew h3,.cd-tool .wealth-chart h3,.cd-tool h2{color:inherit}
+.cd-tool .wealth-lead dd{color:white}
+@media(max-width:420px){.cd-tool label{font-size:13px}.cd-tool .cd-row{gap:6px}.cd-tool input{padding:8px}.cd-tool .wealth-lead dd{font-size:15px}}
+@media print{.cd-tool{display:block}.cd-tool button{display:none}.cd-tool .wealth-scroll{max-height:none}.cd-tool table{font-size:10px}.cd-tool :is(th,td){padding:3px}.cd-tool .wealth-lead,.cd-tool .wealth-lead *{color:black!important}}
+
+</style>
+</head>
+<body>
+<main>
+<small>Future Edge Group · Savings planner</small>
+<h1>CD ladder calculator</h1>
+<p>Split your savings across certificates of deposit. See when cash becomes available and how much interest each CD could earn.</p>
+<noscript>Enable JavaScript to change inputs and save your results.</noscript>
+<div id="app"><div class="cd-tool"><div class="wealth-controls"><h2>Build your ladder</h2><p>Start with an example. All rates are hypothetical. Selecting an example replaces the inputs.</p><div class="wealth-scenarios"><button type="button" data-scenario="0">Quarterly</button><button type="button" data-scenario="1">Five years</button><button type="button" data-scenario="2">Short terms</button></div><div class="wealth-fields"><label>Total deposit (USD)<input type="number" name="amount" value="20000" required autocomplete="off" inputmode="decimal" step="0.01"></label><label>Opening date<input type="date" name="start" value="2027-01-01" required autocomplete="off"></label><div class="cd-terms"><div class="cd-row" data-term><span aria-hidden="true">1</span><label>CD 1 months<input type="number" name="months1" value="3" required autocomplete="off" inputmode="numeric" step="1"></label><label>CD 1 APY (%)<input type="number" name="apy1" value="4" required autocomplete="off" inputmode="decimal" step="any"></label></div><div class="cd-row" data-term><span aria-hidden="true">2</span><label>CD 2 months<input type="number" name="months2" value="6" required autocomplete="off" inputmode="numeric" step="1"></label><label>CD 2 APY (%)<input type="number" name="apy2" value="4.1" required autocomplete="off" inputmode="decimal" step="any"></label></div><div class="cd-row" data-term><span aria-hidden="true">3</span><label>CD 3 months<input type="number" name="months3" value="9" required autocomplete="off" inputmode="numeric" step="1"></label><label>CD 3 APY (%)<input type="number" name="apy3" value="4.15" required autocomplete="off" inputmode="decimal" step="any"></label></div><div class="cd-row" data-term><span aria-hidden="true">4</span><label>CD 4 months<input type="number" name="months4" value="12" required autocomplete="off" inputmode="numeric" step="1"></label><label>CD 4 APY (%)<input type="number" name="apy4" value="4.2" required autocomplete="off" inputmode="decimal" step="any"></label></div></div><div class="wealth-actions"><button type="button" data-add>Add CD</button><button type="button" data-remove>Remove last</button></div><label>Cash needed by<input type="date" name="by" value="2027-07-01" required autocomplete="off"></label><label>Possible renewal APY (%)<input type="number" name="renewalApy" value="3.5" required autocomplete="off" inputmode="decimal" step="any"></label></div><div class="wealth-actions"><button type="button" data-export>Download CSV</button><button type="button" data-reset>Reset</button></div><p>Calculated on this device. The CSV contains your deposit, dates, rates and payments.</p></div><div class="wealth-output"><div class="wealth-status" role="status" aria-atomic="true"></div><div data-results><div class="wealth-lead"><h3>Cash by Jul 1, 2027</h3><strong>$10,149.22</strong><p>If you take each payment at maturity. Your first CD pays $5,048.59 on Apr 1, 2027.</p><dl><div><dt>Deposit</dt><dd>$20,000.00</dd></div><div><dt>Total interest</dt><dd>$513.62</dd></div><div><dt>All payouts</dt><dd>$20,513.62</dd></div></dl></div><div class="wealth-chart"><h3>Maturity calendar</h3><p>Bar length shows time from opening. Amounts include interest.</p><ol><li><div><b>Apr 1, 2027</b><span>$5,048.59</span></div><div class="cd-track" aria-hidden="true"><i class="cd-available" style="width:24.658%"></i></div><small>3 mo · 4% APY · By your date</small></li><li><div><b>Jul 1, 2027</b><span>$5,100.63</span></div><div class="cd-track" aria-hidden="true"><i class="cd-available" style="width:49.589%"></i></div><small>6 mo · 4.1% APY · By your date</small></li><li><div><b>Oct 1, 2027</b><span>$5,154.40</span></div><div class="cd-track" aria-hidden="true"><i class="" style="width:74.795%"></i></div><small>9 mo · 4.15% APY · Later</small></li><li><div><b>Jan 1, 2028</b><span>$5,210.00</span></div><div class="cd-track" aria-hidden="true"><i class="" style="width:100.000%"></i></div><small>12 mo · 4.2% APY · Later</small></li></ol></div><section class="cd-renew"><h3>What if you renew each CD once?</h3><p>With each payment locked away for another 12 months at 3.5% APY, you would have <b>$0.00 in cash by Jul 1, 2027</b>. The extra term adds $719.98 in total interest. The final payment moves from Jan 1, 2028 to Jan 1, 2029.</p></section><div class="wealth-scroll" role="region" tabindex="0" aria-label="CD payment schedule"><table><caption>Initial and renewed CDs</caption><thead><tr><th scope="col">Term</th><th scope="col">Matures</th><th scope="col">Days</th><th scope="col">APY</th><th scope="col">Deposit</th><th scope="col">Interest</th><th scope="col">Payout</th><th scope="col">If renewed until</th><th scope="col">New payout</th></tr></thead><tbody><tr><th scope="row">3 mo</th><td>Apr 1, 2027</td><td>90</td><td>4%</td><td>$5,000.00</td><td>$48.59</td><td>$5,048.59</td><td>Apr 1, 2028</td><td>$5,225.78</td></tr><tr><th scope="row">6 mo</th><td>Jul 1, 2027</td><td>181</td><td>4.1%</td><td>$5,000.00</td><td>$100.63</td><td>$5,100.63</td><td>Jul 1, 2028</td><td>$5,279.65</td></tr><tr><th scope="row">9 mo</th><td>Oct 1, 2027</td><td>273</td><td>4.15%</td><td>$5,000.00</td><td>$154.40</td><td>$5,154.40</td><td>Oct 1, 2028</td><td>$5,335.31</td></tr><tr><th scope="row">12 mo</th><td>Jan 1, 2028</td><td>365</td><td>4.2%</td><td>$5,000.00</td><td>$210.00</td><td>$5,210.00</td><td>Jan 1, 2029</td><td>$5,392.86</td></tr></tbody></table></div><p>The two payout columns show alternative choices. The renewal includes the first payout. Cash held after maturity earns no interest in this example.</p></div></div></div></div>
+<footer>
+<h2>How the schedule works</h2>
+<p>Each CD starts on the same date. The deposit is split equally to the cent. The shortest terms get any spare cents. Each term earns its own annual percentage yield (APY) until maturity. We estimate growth as principal times (1 + APY / 100) raised to actual days divided by 365. Interest stays in the CD until maturity.</p>
+<p>The renewal example rolls each maturity payment into one more CD with the longest term at a hypothetical new APY. Cash earns nothing after payout. Check renewal instructions, grace periods, early withdrawal penalties, minimum deposits and day-count rules with your provider. Dates ignore holidays and weekends. Taxes and fees are excluded.</p>
+<p>Illustrative rates only. Calculations stay on your device. Keep downloads private.</p>
+<a href="https://github.com/TheFutureEdge/cd-ladder-calculator">Source code</a> · <a href="https://ipulseai.com/tools/cd-ladder-calculator">Open on iPulse AI</a> · <a href="https://www.consumerfinance.gov/rules-policy/regulations/1030/a/">CFPB APY formula</a></footer>
+</main>
+<script type="module">
+// Inputs use USD and percentage points. All money in the result is integer cents.
+const day = 86400000
+function checkedDate(value, label) {
+  if (typeof value !== 'string' || !/^(19|20|21)\d\d-\d\d-\d\d$/.test(value))
+    throw new RangeError('Enter a ' + label + ' between 1900 and 2199.')
+  const date = new Date(value + 'T00:00:00Z')
+  if (!Number.isFinite(date.getTime()) || iso(date) !== value)
+    throw new RangeError('Enter a valid ' + label + '.')
+  return date
+}
+const iso = date => date.toISOString().slice(0, 10)
+
+function mature(start, months, principalCents, apy) {
+  // Anchor on the actual opening day, clamping to the last day of a shorter month.
+  const year = start.getUTCFullYear()
+  const month = start.getUTCMonth() + months
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+  const end = new Date(Date.UTC(year, month, Math.min(start.getUTCDate(), lastDay)))
+  const days = (end - start) / day
+  // Reinvest interest up to maturity. Round once per certificate, including renewals.
+  const interestCents = Math.round(principalCents * Math.expm1(Math.log1p(apy / 100) * days / 365))
+  return {
+    start: iso(start), months, apy, days, maturity: iso(end),
+    principalCents, interestCents, payoutCents: principalCents + interestCents,
+  }
+}
+
+function rate(apy) {
+  if (!Number.isFinite(apy) || apy < 0 || apy > 25)
+    throw new RangeError('Enter each APY as a percentage from 0 to 25.')
+  return apy
+}
+
+function calculate({ amount, start, by, terms, renewalApy }) {
+  const date = checkedDate(start, 'start date')
+  if (checkedDate(by, 'cash date') < date)
+    throw new RangeError('Choose a cash date on or after the start date.')
+  if (!Array.isArray(terms) || terms.length < 2 || terms.length > 10)
+    throw new RangeError('Choose 2 to 10 CDs.')
+  const principalCents = Math.round(amount * 100)
+  if (!Number.isFinite(amount) || amount > 100000000 || principalCents < terms.length ||
+      principalCents / 100 !== amount)
+    throw new RangeError('Enter up to $100 million in dollars and cents, with at least one cent per CD.')
+  rate(renewalApy)
+  const sorted = Array.from(terms, term => {
+    if (!Number.isInteger(term?.months) || term.months < 1 || term.months > 120)
+      throw new RangeError('Use whole months between 1 and 120 for each term.')
+    return { months: term.months, apy: rate(term.apy) }
+  }).sort((a, b) => a.months - b.months)
+  if (new Set(sorted.map(t => t.months)).size !== sorted.length)
+    throw new RangeError('Give each CD a different term to stagger the maturities.')
+  const longest = sorted.at(-1).months
+  const rows = sorted.map(({ months, apy }, i) => {
+    const share = Math.floor(principalCents / sorted.length) + Number(i < principalCents % sorted.length)
+    const first = mature(date, months, share, apy)
+    const renewal = mature(new Date(first.maturity + 'T00:00:00Z'), longest, first.payoutCents, renewalApy)
+    return { ...first, renewal }
+  })
+  const total = get => rows.reduce((sum, row) => sum + get(row), 0)
+  return {
+    rows, by, principalCents,
+    interestCents: total(row => row.interestCents),
+    payoutCents: total(row => row.payoutCents),
+    cashCents: total(row => row.maturity <= by ? row.payoutCents : 0),
+    renewalInterestCents: total(row => row.renewal.interestCents),
+    renewedPayoutCents: total(row => row.renewal.payoutCents),
+    renewedCashCents: total(row => row.renewal.maturity <= by ? row.renewal.payoutCents : 0),
+  }
+}
+
+function toCsv(plan) {
+  const columns = ['CD','Cycle','Start','Months','APY_percent','Days','Maturity','Deposit_USD','Interest_USD','Payout_USD']
+  const line = (r, i, cycle) => [i + 1,cycle,r.start,r.months,r.apy,r.days,r.maturity,
+    ...[r.principalCents,r.interestCents,r.payoutCents].map(n => (n / 100).toFixed(2))]
+  const lines = plan.rows.flatMap((row,i) => [line(row,i,'Initial'),line(row.renewal,i,'Optional renewal')])
+  return [columns,...lines].map(values => values.join(',')).join('\r\n') + '\r\n'
+}
+
+
+
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+const calendar = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+const money = cents => usd.format(cents / 100)
+const dateLabel = value => calendar.format(new Date(value + 'T00:00:00Z'))
+const examples = [
+  ['Quarterly', 20000, '2027-07-01', [[3, 4], [6, 4.1], [9, 4.15], [12, 4.2]]],
+  ['Five years', 50000, '2030-01-01', [[12, 4], [24, 3.9], [36, 3.8], [48, 3.75], [60, 3.7]]],
+  ['Short terms', 9000, '2027-03-01', [[1, 3.5], [2, 3.65], [3, 3.7]]],
+]
+function example(index) {
+  const [,amount,by,pairs] = examples[index]
+  return { amount, start: '2027-01-01', by, renewalApy: 3.5, terms: pairs.map(([months,apy]) => ({ months, apy })) }
+}
+function field(name, label, value, type = 'number', step = 'any') {
+  const attrs = type === 'number' ? ' inputmode="' + (step === '1' ? 'numeric' : 'decimal') + '" step="' + step + '"' : ''
+  return '<label>' + label + '<input type="' + type + '" name="' + name + '" value="' + value +
+    '" required autocomplete="off"' + attrs + '></label>'
+}
+function termFields({ months, apy }, i) {
+  const n = i + 1
+  return '<div class="cd-row" data-term><span aria-hidden="true">' + n + '</span>' +
+    field('months' + n, 'CD ' + n + ' months', months, 'number', '1') +
+    field('apy' + n, 'CD ' + n + ' APY (%)', apy) + '</div>'
+}
+function controls(data) {
+  return field('amount', 'Total deposit (USD)', data.amount, 'number', '0.01') +
+    field('start', 'Opening date', data.start, 'date') +
+    '<div class="cd-terms">' + data.terms.map(termFields).join('') + '</div>' +
+    '<div class="wealth-actions"><button type="button" data-add>Add CD</button><button type="button" data-remove>Remove last</button></div>' +
+    field('by', 'Cash needed by', data.by, 'date') +
+    field('renewalApy', 'Possible renewal APY (%)', data.renewalApy)
+}
+function schedule(plan) {
+  const first = plan.rows[0]
+  const last = plan.rows.at(-1)
+  const bars = plan.rows.map(row => {
+    const available = row.maturity <= plan.by
+    return '<li><div><b>' + dateLabel(row.maturity) + '</b><span>' + money(row.payoutCents) + '</span></div>' +
+      '<div class="cd-track" aria-hidden="true"><i class="' + (available ? 'cd-available' : '') +
+      '" style="width:' + (row.days / last.days * 100).toFixed(3) + '%"></i></div>' +
+      '<small>' + row.months + ' mo · ' + row.apy + '% APY · ' + (available ? 'By your date' : 'Later') + '</small></li>'
+  }).join('')
+  const body = plan.rows.map(row =>
+    '<tr><th scope="row">' + row.months + ' mo</th>' + [dateLabel(row.maturity),row.days,row.apy + '%',
+      money(row.principalCents),money(row.interestCents),money(row.payoutCents),
+      dateLabel(row.renewal.maturity),money(row.renewal.payoutCents)].map(v => '<td>' + v + '</td>').join('') + '</tr>'
+  ).join('')
+  return '<div class="wealth-lead"><h3>Cash by ' + dateLabel(plan.by) + '</h3><strong>' + money(plan.cashCents) +
+    '</strong><p>If you take each payment at maturity. Your first CD pays ' + money(first.payoutCents) + ' on ' + dateLabel(first.maturity) + '.</p>' +
+    '<dl><div><dt>Deposit</dt><dd>' + money(plan.principalCents) + '</dd></div>' +
+    '<div><dt>Total interest</dt><dd>' + money(plan.interestCents) + '</dd></div>' +
+    '<div><dt>All payouts</dt><dd>' + money(plan.payoutCents) + '</dd></div></dl></div>' +
+    '<div class="wealth-chart"><h3>Maturity calendar</h3><p>Bar length shows time from opening. Amounts include interest.</p>' +
+    '<ol>' + bars + '</ol></div>' +
+    '<section class="cd-renew"><h3>What if you renew each CD once?</h3><p>With each payment locked away for another ' +
+    last.months + ' months at ' + last.renewal.apy + '% APY, you would have <b>' + money(plan.renewedCashCents) +
+    ' in cash by ' + dateLabel(plan.by) + '</b>. The extra term adds ' + money(plan.renewalInterestCents) +
+    ' in total interest. The final payment moves from ' + dateLabel(last.maturity) + ' to ' + dateLabel(last.renewal.maturity) +
+    '.</p></section>' +
+    '<div class="wealth-scroll" role="region" tabindex="0" aria-label="CD payment schedule"><table><caption>Initial and renewed CDs</caption>' +
+    '<thead><tr>' + ['Term','Matures','Days','APY','Deposit','Interest','Payout','If renewed until','New payout'].map(label => '<th scope="col">' + label + '</th>').join('') +
+    '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+    '<p>The two payout columns show alternative choices. The renewal includes the first payout. Cash held after maturity earns no interest in this example.</p>'
+}
+function renderCalculator() {
+  return '<div class="cd-tool"><div class="wealth-controls"><h2>Build your ladder</h2>' +
+    '<p>Start with an example. All rates are hypothetical. Selecting an example replaces the inputs.</p>' +
+    '<div class="wealth-scenarios">' + examples.map(([title],i) => '<button type="button" data-scenario="' + i + '">' + title + '</button>').join('') +
+    '</div><div class="wealth-fields">' + controls(example(0)) + '</div>' +
+    '<div class="wealth-actions"><button type="button" data-export>Download CSV</button><button type="button" data-reset>Reset</button></div>' +
+    '<p>Calculated on this device. The CSV contains your deposit, dates, rates and payments.</p></div>' +
+    '<div class="wealth-output"><div class="wealth-status" role="status" aria-atomic="true"></div>' +
+    '<div data-results>' + schedule(calculate(example(0))) + '</div></div></div>'
+}
+
+function mountCalculator(root) {
+  const find = selector => root.querySelector(selector)
+  const result = find('[data-results]')
+  const status = find('[role=status]')
+  const download = find('[data-export]')
+  const count = () => root.querySelectorAll('[data-term]').length
+  const input = name => find('[name="' + name + '"]')
+  function update() {
+    find('[data-add]').disabled = count() >= 10
+    find('[data-remove]').disabled = count() <= 2
+    let plan
+    try {
+      const terms = Array.from({ length: count() }, (_,i) => ({
+        months: input('months' + (i + 1)).valueAsNumber,
+        apy: input('apy' + (i + 1)).valueAsNumber,
+      }))
+      plan = calculate({ amount: input('amount').valueAsNumber, start: input('start').value,
+        by: input('by').value, renewalApy: input('renewalApy').valueAsNumber, terms })
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error
+      download.disabled = true
+      const message = document.createElement('p')
+      message.className = 'wealth-error'
+      message.textContent = status.textContent = error.message
+      result.replaceChildren(message)
+      return
+    }
+    download.disabled = false
+    // Only normalized numbers and strictly validated calendar dates reach the markup.
+    result.innerHTML = schedule(plan)
+    status.textContent = money(plan.cashCents) + ' available by ' + dateLabel(plan.by) +
+      '. Total interest ' + money(plan.interestCents) + '. With renewal, ' + money(plan.renewedCashCents) + ' available by that date.'
+    return plan
+  }
+  function click(event) {
+    const b = event.target.closest('button')
+    if (!b || !root.contains(b) || b.disabled) return
+    if (b === download) {
+      const plan = update()
+      if (!plan) return
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(new Blob([toCsv(plan)], { type: 'text/csv;charset=utf-8' }))
+      link.download = 'cd-ladder-calculator.csv'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+      return
+    }
+    if (b.hasAttribute('data-add')) {
+      const existing = Array.from({ length: count() }, (_,i) => input('months' + (i + 1)).valueAsNumber)
+      const longest = Math.max(...existing.filter(Number.isInteger), 0)
+      const proposed = longest + Math.min(...existing.filter(n => n > 0 && Number.isInteger(n)), 12)
+      const months = proposed <= 120 ? proposed : Array.from({ length: 120 }, (_,i) => i + 1).find(n => !existing.includes(n))
+      find('.cd-terms').insertAdjacentHTML('beforeend', termFields({ months, apy: 0 }, count()))
+      input('months' + count()).focus()
+    } else if (b.hasAttribute('data-remove')) {
+      find('.cd-terms').lastElementChild.remove()
+      if (count() === 2) find('[data-add]').focus()
+    } else if (b.hasAttribute('data-reset') || b.hasAttribute('data-scenario')) {
+      find('.wealth-fields').innerHTML = controls(example(Number(b.dataset.scenario ?? 0)))
+    } else return
+    update()
+  }
+  root.addEventListener('input', update)
+  root.addEventListener('click', click)
+  update()
+  return () => {
+    root.removeEventListener('input', update)
+    root.removeEventListener('click', click)
+  }
+}
+
+mountCalculator(document.getElementById('app'))
+</script>
+</body>
+</html>

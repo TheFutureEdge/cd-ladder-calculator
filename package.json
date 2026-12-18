@@ -1,0 +1,38 @@
+{
+  "name": "@thefutureedge/cd-ladder-calculator",
+  "version": "1.0.0",
+  "description": "Plan a CD ladder with custom terms, APYs and maturity dates. Compare taking cash with renewing each certificate once. Includes an offline widget and CSV export.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./widget": {
+      "types": "./widget.d.ts",
+      "import": "./widget.js"
+    },
+    "./widget.css": "./widget.css"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "widget.js",
+    "widget.d.ts",
+    "widget.css",
+    "demo.html",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test.js && node build.js --check"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheFutureEdge/cd-ladder-calculator.git"
+  },
+  "homepage": "https://ipulseai.com/tools/cd-ladder-calculator"
+}
