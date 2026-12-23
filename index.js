@@ -75,3 +75,20 @@ export function toCsv(plan) {
   const lines = plan.rows.flatMap((row,i) => [line(row,i,'Initial'),line(row.renewal,i,'Optional renewal')])
   return [columns,...lines].map(values => values.join(',')).join('\r\n') + '\r\n'
 }
+// Turn the exact model output into comparable metrics without parsing display text.
+export function scenarioChanges(current, pinned) {
+  function values(r) {
+    return [
+      ['Cash by date', r.cashCents / 100, '$'],
+      ['If renewed', r.renewedCashCents / 100, '$'],
+      ['First term interest', r.interestCents / 100, '$'],
+      ['Renewal interest', r.renewalInterestCents / 100, '$']
+    ]
+  }
+  const saved = pinned ? values(pinned) : []
+  return values(current).map(([label, value, unit], i) => {
+    const before = saved[i]?.[1] ?? null
+    const change = before === null || value === null ? null : value - before
+    return { label, unit, before, value, change }
+  })
+}

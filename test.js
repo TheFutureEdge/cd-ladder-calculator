@@ -82,3 +82,15 @@ test('2,048 generated ladders conserve principal and never pay out before maturi
     assert.ok(result.rows.every((x,i)=>x.days>0&&x.renewal.start===x.maturity&&x.renewal.maturity>x.maturity&&(!i||x.maturity>result.rows[i-1].maturity)))
   }
 })
+import { scenarioChanges } from './index.js'
+test('compare raw model results with a pinned scenario without changing either', () => {
+  const current = calculate(input)
+  const original = JSON.stringify(current)
+  assert.equal(scenarioChanges(current).length, 4)
+  for (const r of scenarioChanges(current)) {
+    assert.equal(r.change, null)
+    assert.ok(r.value === null || Number.isFinite(r.value))
+  }
+  for (const r of scenarioChanges(current, current)) assert.equal(r.change, r.value === null ? null : 0)
+  assert.equal(JSON.stringify(current), original)
+})

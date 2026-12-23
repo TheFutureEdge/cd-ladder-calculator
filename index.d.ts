@@ -27,3 +27,6 @@ export interface Ladder {
 }
 export function calculate(inputs: Inputs): Ladder
 export function toCsv(plan: Ladder): string
+export function scenarioChanges(current: Ladder, pinned?: Ladder): Array<{
+  label: string; unit: string; before: number | null; value: number | null; change: number | null
+}>

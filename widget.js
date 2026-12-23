@@ -1,4 +1,4 @@
-import { calculate, toCsv } from './index.js'
+import { scenarioChanges, calculate, toCsv } from './index.js'
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 const calendar = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
@@ -76,6 +76,7 @@ export function renderCalculator() {
 }
 
 export function mountCalculator(root) {
+  const compare = createComparison()
   const find = selector => root.querySelector(selector)
   const result = find('[data-results]')
   const status = find('[role=status]')
@@ -105,6 +106,7 @@ export function mountCalculator(root) {
     download.disabled = false
     // Only normalized numbers and strictly validated calendar dates reach the markup.
     result.innerHTML = schedule(plan)
+    compare(result, plan)
     status.textContent = money(plan.cashCents) + ' available by ' + dateLabel(plan.by) +
       '. Total interest ' + money(plan.interestCents) + '. With renewal, ' + money(plan.renewedCashCents) + ' available by that date.'
     return plan
@@ -143,5 +145,68 @@ export function mountCalculator(root) {
   return () => {
     root.removeEventListener('input', update)
     root.removeEventListener('click', click)
+  }
+}
+
+// Scoped to one mount. Only model results are retained, never raw fields or storage.
+function createComparison() {
+  let pinned
+  const format = (value, unit) => {
+    if (value === null) return 'Not reached'
+    const n = Math.abs(value) < 0.005 ? 0 : value
+    return unit === '$' ? n.toLocaleString('en-US', {style:'currency', currency:'USD'})
+      : n.toLocaleString('en-US',{maximumFractionDigits:2}) + (unit === '%' ? '%' : ' ' + unit)
+  }
+  return function show(container, current, context = '') {
+    const slot = document.createElement('section')
+    slot.className = 'plan-compare'
+    slot.setAttribute('aria-label','Compare scenarios')
+    function draw() {
+      const rows = scenarioChanges(current, pinned?.result)
+      slot.replaceChildren()
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = pinned ? 'Clear comparison' : 'Pin these results'
+      button.onclick = event => {
+        event.stopPropagation()
+        pinned = pinned ? undefined : { result:current, context }
+        draw()
+        slot.querySelector('button').focus({preventScroll:true})
+      }
+      slot.append(button)
+      const note = document.createElement('p')
+      note.textContent = pinned ? 'Change the inputs to compare against the pinned results in this tab.' : 'Move the cash date or change the renewal APY to compare access to your money.'
+      slot.append(note)
+      if (!pinned) return
+      const grid = document.createElement('div')
+      grid.className = 'plan-values'
+      function cell(value, tag = 'span') {
+        const el = document.createElement(tag)
+        el.textContent = value
+        grid.append(el)
+      }
+      cell('Measure','b')
+      cell('Pinned' + (pinned.context ? ' · '+pinned.context : ''),'b')
+      cell('Now' + (context ? ' · '+context : ''),'b')
+      for (const row of rows) {
+        cell(row.label)
+        cell(format(row.before,row.unit))
+        const delta = row.change
+        const label = delta === null ? '' : (delta >= 0.005 ? '+' : '') + format(delta, row.unit === '%' ? 'pp' : row.unit)
+        cell(format(row.value,row.unit),'b')
+        if (label) {
+          const change = document.createElement('small')
+          change.textContent = label
+          grid.lastChild.append(change)
+        }
+      }
+      slot.append(grid)
+      note.textContent = 'Changes below each current value are relative to pinned results.' +
+        (rows.some(row=>row.unit === '%' || row.unit === 'pp') ? ' pp means percentage points.' : '')
+    }
+    draw()
+    const first = container.firstElementChild
+    if (first) first.after(slot)
+    else container.append(slot)
   }
 }
