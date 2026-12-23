@@ -1,5 +1,7 @@
 # CD ladder calculator
 
+[Use the calculator on iPulse AI](https://ipulseai.com/tools/cd-ladder-calculator)
+
 Find out when savings in certificates of deposit would be available. Split a deposit into two to ten CDs, choose a term and annual percentage yield (APY) for each, then compare taking the cash with renewing each certificate once.
 
 [Download the offline calculator](https://github.com/TheFutureEdge/cd-ladder-calculator/releases/download/v1.1.0/demo.html) or [view the example](https://github.com/TheFutureEdge/cd-ladder-calculator/releases/download/v1.0.0/example.png). Open `demo.html` locally in a modern browser. No server, third-party scripts, storage or account required.
