@@ -2,7 +2,17 @@
 
 Find out when savings in certificates of deposit would be available. Split a deposit into two to ten CDs, choose a term and annual percentage yield (APY) for each, then compare taking the cash with renewing each certificate once.
 
-[Download the offline calculator](https://github.com/TheFutureEdge/cd-ladder-calculator/releases/download/v1.0.0/demo.html) or [view the example](https://github.com/TheFutureEdge/cd-ladder-calculator/releases/download/v1.0.0/example.png). Open `demo.html` locally in a modern browser. No server, third-party scripts, storage or account required.
+[Download the offline calculator](https://github.com/TheFutureEdge/cd-ladder-calculator/releases/download/v1.1.0/demo.html) or [view the example](https://github.com/TheFutureEdge/cd-ladder-calculator/releases/download/v1.0.0/example.png). Open `demo.html` locally in a modern browser. No server, third-party scripts, storage or account required.
+
+## Compare two scenarios
+
+Select **Pin these results** and edit your assumptions. Move the cash date or change the renewal APY to compare access to your money.
+The comparison stays in memory until you clear it or leave the calculator.
+The download still describes the current plan. The module also exports
+`scenarioChanges(current, pinned)` for comparing two calculation results.
+It returns the value, the previous figure and the signed change. A missing
+checkpoint has no numeric change. Dollar amounts use dollars even when
+the underlying model represents a value in cents.
 
 ## Worked example
 

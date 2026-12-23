@@ -1,6 +1,6 @@
 {
   "name": "@thefutureedge/cd-ladder-calculator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Plan a CD ladder with custom terms, APYs and maturity dates. Compare taking cash with renewing each certificate once. Includes an offline widget and CSV export.",
   "license": "MIT",
   "type": "module",
